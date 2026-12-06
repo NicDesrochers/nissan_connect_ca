@@ -24,15 +24,15 @@ LOCK_POLL_DELAY = 5
 
 def _overall_lock_status(coordinator):
     """Return locked/unlocked based on health locks or GraphQL doorsStatus."""
-    locks = (coordinator.data or {}).get("health", {}).get("locks", [])
+    locks = ((coordinator.data or {}).get("health") or {}).get("locks") or []
     overall = next(
         (str(lock.get("status", "")).lower() for lock in locks if lock.get("type") == "OVERALL_LOCK"),
         None,
     )
     if overall:
         return overall
-    doors = (coordinator.data or {}).get("vehicle", {}).get("doorsStatus", {})
-    lock_val = doors.get("overallLock", {}).get("lock")
+    doors = ((coordinator.data or {}).get("vehicle") or {}).get("doorsStatus") or {}
+    lock_val = (doors.get("overallLock") or {}).get("lock")
     if lock_val:
         return str(lock_val).lower()
     return None

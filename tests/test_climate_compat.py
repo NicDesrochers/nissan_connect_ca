@@ -258,3 +258,17 @@ async def test_temperature_changes_are_serialized():
     await asyncio.gather(first, second)
     assert calls == [22, 23]
     assert entity._climate_target_temperature == 23
+
+
+def test_climate_handles_null_temperature_and_defaults():
+    entity = NissanVehicleClimate.__new__(NissanVehicleClimate)
+    entity.coordinator = SimpleNamespace(
+        data={
+            "climate": {"state": "OFF", "temperature": None},
+            "climateDefaults": {"climate": None},
+        }
+    )
+    entity._target_temperature = None
+    assert entity._interior_temperature is None
+    assert entity._get_cloud_target_temperature() is None
+    assert entity.hvac_mode == HVACMode.OFF

@@ -50,7 +50,7 @@ def _tyre_data(snapshot, position):
             "lastUpdatedAt": pressure.get("lastUpdatedAt"),
         }
     return next(
-        (tyre for tyre in snapshot.get("health", {}).get("tyres", [])
+        (tyre for tyre in (snapshot.get("health") or {}).get("tyres") or []
          if tyre.get("position") == position and tyre.get("value") is not None),
         None,
     )
@@ -146,18 +146,17 @@ async def async_setup_entry(
     else:
         # Capteurs spécifiques aux véhicules électriques
         keys.extend(("battery_level", "remaining_range", "remaining_charge_time"))
-        if coordinator.data.get("climate", {}).get("temperature", {}).get("value") is not None:
+        climate_temp = ((coordinator.data or {}).get("climate") or {}).get("temperature") or {}
+        if climate_temp.get("value") is not None:
             keys.append("interior_temperature")
 
     # Capteurs de diagnostic
-    if (coordinator.data or {}).get("health", {}).get("lastUpdatedTime"):
+    if ((coordinator.data or {}).get("health") or {}).get("lastUpdatedTime"):
         keys.append("last_updated")
 
     due_mileage = (
-        (coordinator.data or {})
-        .get("health", {})
-        .get("mileage", {})
-        .get("dueMileage", {})
+        ((((coordinator.data or {}).get("health") or {}).get("mileage") or {})
+         .get("dueMileage") or {})
         .get("value")
     )
     if due_mileage is not None:
@@ -251,27 +250,27 @@ class NissanVehicleSensor(CoordinatorEntity, SensorEntity):
         """Return the current value for this sensor."""
         snapshot = self.coordinator.data or {}
         if self._key == "engine_state":
-            engines = snapshot.get("engines", {}).get("engines", [])
+            engines = (snapshot.get("engines") or {}).get("engines") or []
             return engines[0].get("lastKnownState") if engines else None
         if self._key == "oil_level":
-            return snapshot.get("health", {}).get("oilLevel")
+            return (snapshot.get("health") or {}).get("oilLevel")
         if self._key == "battery_level":
-            return snapshot.get("battery", {}).get("level")
+            return (snapshot.get("battery") or {}).get("level")
         if self._key == "remaining_range":
-            mileage = snapshot.get("battery", {}).get("remainingMileage", {})
+            mileage = (snapshot.get("battery") or {}).get("remainingMileage") or {}
             return mileage.get("value")
         if self._key == "remaining_charge_time":
-            return snapshot.get("battery", {}).get("remainingChargeTime")
+            return (snapshot.get("battery") or {}).get("remainingChargeTime")
         if self._key == "interior_temperature":
-            temp = snapshot.get("climate", {}).get("temperature", {})
+            temp = (snapshot.get("climate") or {}).get("temperature") or {}
             return temp.get("value")
         if self._key == "last_updated":
-            timestamp_str = snapshot.get("health", {}).get("lastUpdatedTime")
+            timestamp_str = (snapshot.get("health") or {}).get("lastUpdatedTime")
             if timestamp_str:
                 return dt_util.parse_datetime(timestamp_str)
             return None
         if self._key == "due_mileage":
-            due_val = snapshot.get("health", {}).get("mileage", {}).get("dueMileage", {}).get("value")
+            due_val = ((((snapshot.get("health") or {}).get("mileage") or {}).get("dueMileage") or {}).get("value"))
             try:
                 return float(due_val) if due_val is not None else None
             except (TypeError, ValueError):
@@ -290,7 +289,7 @@ class NissanVehicleSensor(CoordinatorEntity, SensorEntity):
             except (TypeError, ValueError):
                 return None
 
-        odometer = snapshot.get("health", {}).get("odometer", {})
+        odometer = (snapshot.get("health") or {}).get("odometer") or {}
         value = odometer.get("value")
         try:
             return float(value) if value is not None else None
@@ -302,10 +301,10 @@ class NissanVehicleSensor(CoordinatorEntity, SensorEntity):
         """Return the unit reported by Nissan."""
         snapshot = self.coordinator.data or {}
         if self._key == "odometer":
-            unit = snapshot.get("health", {}).get("odometer", {}).get("UoM")
+            unit = ((snapshot.get("health") or {}).get("odometer") or {}).get("UoM")
             return {"KM": UnitOfLength.KILOMETERS, "MI": UnitOfLength.MILES}.get(unit)
         if self._key == "remaining_range":
-            unit = snapshot.get("battery", {}).get("remainingMileage", {}).get("unit")
+            unit = ((snapshot.get("battery") or {}).get("remainingMileage") or {}).get("unit")
             return UnitOfLength.MILES if unit == "MILE" else UnitOfLength.KILOMETERS
         if self._key == "battery_level":
             return PERCENTAGE
@@ -314,7 +313,7 @@ class NissanVehicleSensor(CoordinatorEntity, SensorEntity):
         if self._key == "interior_temperature":
             return UnitOfTemperature.CELSIUS
         if self._key == "due_mileage":
-            uom = snapshot.get("health", {}).get("mileage", {}).get("dueMileage", {}).get("UoM")
+            uom = ((((snapshot.get("health") or {}).get("mileage") or {}).get("dueMileage") or {}).get("UoM"))
             return UnitOfLength.MILES if uom == "MI" else UnitOfLength.KILOMETERS
         if self._key in TYRE_POSITION_KEYS.values():
             position = next(

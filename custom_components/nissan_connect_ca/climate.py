@@ -118,7 +118,7 @@ class NissanVehicleClimate(CoordinatorEntity, ClimateEntity, RestoreEntity):
 
     def _get_cloud_target_temperature(self) -> float | None:
         """Extract default target temperature from Nissan cloud if available."""
-        defaults = (self.coordinator.data or {}).get("climateDefaults", {}).get("climate", {})
+        defaults = ((self.coordinator.data or {}).get("climateDefaults") or {}).get("climate") or {}
         val = defaults.get("value")
         if val is not None:
             try:
@@ -148,7 +148,7 @@ class NissanVehicleClimate(CoordinatorEntity, ClimateEntity, RestoreEntity):
         _LOGGER.debug(
             "[%s] Climate target initialized: target=%s °C, source=%s, Nissan default=%s",
             self._vehicle_name, self._target_temperature, source,
-            (self.coordinator.data or {}).get("climateDefaults", {}).get("climate"),
+            ((self.coordinator.data or {}).get("climateDefaults") or {}).get("climate"),
         )
 
     @callback
@@ -161,7 +161,7 @@ class NissanVehicleClimate(CoordinatorEntity, ClimateEntity, RestoreEntity):
     @property
     def _interior_temperature(self) -> float | None:
         """Return the current interior temperature."""
-        temp = (self.coordinator.data or {}).get("climate", {}).get("temperature", {}).get("value")
+        temp = (((self.coordinator.data or {}).get("climate") or {}).get("temperature") or {}).get("value")
         try:
             return float(temp) if temp is not None else None
         except (ValueError, TypeError):
@@ -187,7 +187,7 @@ class NissanVehicleClimate(CoordinatorEntity, ClimateEntity, RestoreEntity):
     @property
     def hvac_mode(self) -> HVACMode:
         """Return current operation mode."""
-        climate = (self.coordinator.data or {}).get("climate", {})
+        climate = (self.coordinator.data or {}).get("climate") or {}
         state = str(climate.get("state", "")).upper()
         if state in ("ON", "RUNNING", "HEATING", "COOLING"):
             return HVACMode.HEAT_COOL
@@ -260,7 +260,7 @@ class NissanVehicleClimate(CoordinatorEntity, ClimateEntity, RestoreEntity):
                 "[%s] Starting climate from thermostat: target=%s °C, source=%s, "
                 "retained=%s °C, Nissan default=%s",
                 self._vehicle_name, target, source, self._target_temperature,
-                (self.coordinator.data or {}).get("climateDefaults", {}).get("climate"),
+                ((self.coordinator.data or {}).get("climateDefaults") or {}).get("climate"),
             )
             try:
                 req_id = await self.hass.async_add_executor_job(

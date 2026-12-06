@@ -86,3 +86,19 @@ async def test_extra_sensors_created_only_with_data_and_values():
     assert values["valet_alert"] == 0
     assert "charge_schedules_enabled" not in values
     assert "v2l_state" not in values
+
+
+async def test_electric_setup_handles_null_climate_temperature():
+    coordinator, entry = _entry({
+        "vehicle": {"engineType": "Electric"},
+        "health": {"mileage": None, "odometer": None, "tyres": None},
+        "battery": {"level": 80, "remainingMileage": None},
+        "climate": {"state": "OFF", "temperature": None},
+    })
+    added = []
+    await async_setup_entry(Mock(), entry, lambda entities: added.extend(entities))
+    keys = {entity._key for entity in added}
+    assert "battery_level" in keys
+    assert "interior_temperature" not in keys
+    assert NissanVehicleSensor(coordinator, entry, "interior_temperature").native_value is None
+    assert NissanVehicleSensor(coordinator, entry, "remaining_range").native_value is None

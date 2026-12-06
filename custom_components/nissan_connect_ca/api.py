@@ -940,7 +940,7 @@ class NissanConnectCAAPI:
             query,
             {"vin": vin, "temperatureUnit": "CELSIUS"},
         )
-        return data.get("vehicle", {}).get("climateStatus", {})
+        return (data.get("vehicle") or {}).get("climateStatus") or {}
 
     @synchronized_account
     def set_climate_defaults(self, temperature_value, unit="CELSIUS", parameters=None):

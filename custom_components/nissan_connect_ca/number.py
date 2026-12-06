@@ -22,7 +22,8 @@ _LOGGER = logging.getLogger(__name__)
 
 
 def _charge_limit(data):
-    return ((data or {}).get("extra", {}).get("chargeConfig") or {}).get("limits", {}).get("charge", {}).get("percent")
+    charge_config = ((data or {}).get("extra") or {}).get("chargeConfig") or {}
+    return ((charge_config.get("limits") or {}).get("charge") or {}).get("percent")
 
 
 def _v2l_limit(data):
