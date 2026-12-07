@@ -241,6 +241,7 @@ class NissanRefreshButton(CoordinatorEntity, ButtonEntity):
     def __init__(self, coordinator, entry: ConfigEntry) -> None:
         """Initialize the refresh button."""
         super().__init__(coordinator)
+        self._vehicle_name = entry.title or "Nissan"
         self._attr_unique_id = f"{entry.entry_id}_refresh_vehicle"
         vehicle = coordinator.data["vehicle"]
         model = vehicle.get("model")
@@ -255,11 +256,10 @@ class NissanRefreshButton(CoordinatorEntity, ButtonEntity):
 
     async def async_press(self) -> None:
         """Request an immediate vehicle data refresh."""
-        label = self._attr_device_info.get("name", "Nissan")
-        _LOGGER.debug("[%s] Refresh button pressed", label)
+        _LOGGER.debug("[%s] Refresh button pressed", self._vehicle_name)
         await self.coordinator.async_refresh()
         _LOGGER.debug(
-            "[%s] Refresh finished, success: %s", label, self.coordinator.last_update_success
+            "[%s] Refresh finished, success: %s", self._vehicle_name, self.coordinator.last_update_success
         )
 
 

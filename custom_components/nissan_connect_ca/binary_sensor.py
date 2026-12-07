@@ -52,6 +52,7 @@ class NissanDoorsLockedSensor(CoordinatorEntity, BinarySensorEntity):
     def __init__(self, coordinator, entry: ConfigEntry) -> None:
         """Initialize the lock status entity."""
         super().__init__(coordinator)
+        self._vehicle_name = entry.title or "Nissan"
         self._attr_unique_id = f"{entry.entry_id}_doors_locked"
         vehicle = (coordinator.data or {}).get("vehicle", {})
         model = vehicle.get("model")
@@ -67,17 +68,16 @@ class NissanDoorsLockedSensor(CoordinatorEntity, BinarySensorEntity):
     @property
     def is_on(self):
         """Return true when unlocked (HA LOCK device class: on = unlocked)."""
-        locks = (self.coordinator.data or {}).get("health", {}).get("locks", [])
+        locks = ((self.coordinator.data or {}).get("health") or {}).get("locks") or []
         overall_lock = next(
             (lock for lock in locks if lock.get("type") == "OVERALL_LOCK"),
             None,
         )
-        label = self._attr_device_info.get("name", "Nissan")
         if overall_lock is None:
-            _LOGGER.debug("[%s] No OVERALL_LOCK entry in locks: %s", label, locks)
+            _LOGGER.debug("[%s] No OVERALL_LOCK entry in locks: %s", self._vehicle_name, locks)
             return None
         status = str(overall_lock.get("status", ""))
-        _LOGGER.debug("[%s] Nissan OVERALL_LOCK status: %r", label, status)
+        _LOGGER.debug("[%s] Nissan OVERALL_LOCK status: %r", self._vehicle_name, status)
         return status.lower() != "locked"
 
 
