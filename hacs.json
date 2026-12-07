@@ -2,5 +2,7 @@
   "name": "Nissan Connect Canada",
   "render_readme": true,
   "country": "CA",
-  "homeassistant": "2024.5.0"
+  "homeassistant": "2024.5.0",
+  "zip_release": true,
+  "filename": "nissan_connect_ca.zip"
 }

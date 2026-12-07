@@ -1,5 +1,9 @@
 # Nissan Connect Canada for Home Assistant
 
+[![GitHub Release](https://img.shields.io/github/v/release/NicDesrochers/nissan_connect_ca)](https://github.com/NicDesrochers/nissan_connect_ca/releases)
+[![GitHub Downloads](https://img.shields.io/github/downloads/NicDesrochers/nissan_connect_ca/total)](https://github.com/NicDesrochers/nissan_connect_ca/releases)
+[![Home Assistant Active Installs](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fanalytics.home-assistant.io%2Fcustom_integrations.json&query=%24.nissan_connect_ca.total&label=HA%20active%20installs&color=41BDF5)](https://analytics.home-assistant.io/)
+
 A modern, standalone Home Assistant integration for **Nissan Connect Canada** (`MyNISSAN Canada` / `login.nissan.ca`).
 
 Built to support modern Nissan Canada telematics, WSO2 OAuth2 Single Sign-On, and Nissan cloud APIs, including GraphQL and REST.

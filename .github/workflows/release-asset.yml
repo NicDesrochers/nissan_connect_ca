@@ -1,0 +1,27 @@
+name: Attach HACS release zip
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  attach-zip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name }}
+
+      - name: Build nissan_connect_ca.zip
+        run: |
+          cd custom_components/nissan_connect_ca
+          zip -r "${{ github.workspace }}/nissan_connect_ca.zip" . -x "**/__pycache__/*" "**/*.pyc"
+
+      - name: Upload asset to release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release upload "${{ github.event.release.tag_name }}" "${{ github.workspace }}/nissan_connect_ca.zip" --clobber
