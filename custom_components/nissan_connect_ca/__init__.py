@@ -38,6 +38,9 @@ from .crypto import KEY_FILE, _decrypt
 
 _LOGGER = logging.getLogger(__name__)
 
+AUTH_FAILURE_THRESHOLD = 3
+AUTH_RETRY_MINUTES = 5
+
 BATTERY_REFRESH_SETTLE_SECONDS = 20
 
 
@@ -170,6 +173,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: NissanConfigEntry) -> bo
     last_battery_refresh = [None]
 
     coordinator_ref = [None]
+    auth_failures = [0]
 
     async def async_force_battery_refresh_if_due() -> None:
         """Ask the car to push its battery state while plugged in or charging.
@@ -200,6 +204,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: NissanConfigEntry) -> bo
         try:
             await async_force_battery_refresh_if_due()
             snapshot = await hass.async_add_executor_job(api.get_vehicle_snapshot)
+            auth_failures[0] = 0
             # Persist discovered VIN if it was missing in entry data
             if api.vin and not entry.data.get("vin"):
                 hass.config_entries.async_update_entry(
@@ -248,6 +253,23 @@ async def async_setup_entry(hass: HomeAssistant, entry: NissanConfigEntry) -> bo
 
             return snapshot
         except NissanConnectAuthenticationError as err:
+            # Un refus de connexion automatique est souvent transitoire (limite de
+            # requêtes Nissan, deux véhicules qui se reconnectent en même temps).
+            # On ne demande de nouveaux identifiants qu'après plusieurs échecs
+            # consécutifs, en réessayant rapidement entre-temps.
+            auth_failures[0] += 1
+            coordinator = coordinator_ref[0]
+            has_credentials = bool(entry.data.get(CONF_USERNAME) and entry.data.get(CONF_PASSWORD))
+            if has_credentials and auth_failures[0] < AUTH_FAILURE_THRESHOLD:
+                _LOGGER.warning(
+                    "[%s] Authentification Nissan refusée (%s/%s), nouvel essai dans %s minutes",
+                    entry.title, auth_failures[0], AUTH_FAILURE_THRESHOLD, AUTH_RETRY_MINUTES,
+                )
+                if coordinator is not None:
+                    coordinator.update_interval = timedelta(minutes=AUTH_RETRY_MINUTES)
+                    if coordinator.data:
+                        return coordinator.data
+                raise UpdateFailed("Nissan authentication temporarily rejected") from err
             raise ConfigEntryAuthFailed("Nissan access token expired or rejected") from err
         except Exception as err:
             coordinator = coordinator_ref[0]

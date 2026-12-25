@@ -68,14 +68,21 @@ The maintainer reports successful tests on an **ARIYA** and a **2026 LEAF SL**. 
 
 ---
 
-## Installation via HACS
+## Installation
 
-Nissan Connect Canada is available in the default HACS catalog; no custom repository is needed.
+Nissan Connect Canada is available in the default catalog; no custom repository is needed.
 
-1. Make sure you have [HACS](https://hacs.xyz/) installed in your Home Assistant instance.
-2. In Home Assistant, open **HACS** > **Integrations**.
-3. Search for **Nissan Connect Canada** and click **Download**.
-4. Restart Home Assistant.
+### Home Assistant 2026.11 and later (Marketplace)
+
+1. In Home Assistant, open **Settings** > **Marketplace** (it replaced HACS in Home Assistant 2026.11).
+2. Search for **Nissan Connect Canada** and click **Install**.
+3. Restart Home Assistant if prompted.
+
+### Earlier Home Assistant versions (HACS)
+
+1. Make sure [HACS](https://hacs.xyz/) is installed in your Home Assistant instance.
+2. Open **HACS** > **Integrations**, search for **Nissan Connect Canada** and click **Download**.
+3. Restart Home Assistant.
 
 ---
 
